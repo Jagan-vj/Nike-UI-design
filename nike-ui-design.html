@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Nike — Website UI Design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0D0D0D;
+    --paper:#F7F7F5;
+    --white:#FFFFFF;
+    --flare:#FF4D00;
+    --volt:#DCFF33;
+    --steel:#6B6B6B;
+    --line:#E4E2DC;
+    --radius:2px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    min-width:1280px;
+    overflow-x:auto;
+  }
+  h1,h2,h3,.display{
+    font-family:'Bebas Neue',sans-serif;
+    font-weight:400;
+    letter-spacing:0.5px;
+    line-height:0.95;
+  }
+  .eyebrow{
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:2.5px;
+    text-transform:uppercase;
+    color:var(--steel);
+  }
+  a{text-decoration:none;color:inherit;}
+  button{font-family:inherit;border:none;cursor:pointer;}
+
+  /* ===== Motion streak signature motif ===== */
+  .streaks{display:inline-flex;gap:4px;align-items:center;}
+  .streaks span{
+    display:block;width:22px;height:4px;background:var(--flare);
+    transform:skewX(-24deg);
+  }
+  .streaks span:nth-child(2){width:14px;background:var(--ink);}
+  .streaks span:nth-child(3){width:8px;background:var(--volt);}
+
+  /* ===== Prototype chrome (not part of the design itself) ===== */
+  .proto-bar{
+    position:sticky;top:0;z-index:100;
+    background:var(--ink);color:var(--white);
+    display:flex;align-items:center;gap:6px;
+    padding:10px 24px;
+  }
+  .proto-bar .label{
+    font-size:11px;letter-spacing:1.5px;text-transform:uppercase;
+    color:#9a9a9a;margin-right:10px;font-weight:600;
+  }
+  .proto-bar button{
+    background:transparent;color:#c8c8c8;
+    padding:8px 16px;font-size:13px;font-weight:600;
+    border-radius:20px;transition:all .15s ease;
+  }
+  .proto-bar button:hover{color:var(--white);}
+  .proto-bar button.active{background:var(--white);color:var(--ink);}
+  .screen{display:none;}
+  .screen.active{display:block;}
+
+  /* ===== Shared site header ===== */
+  .site-header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:22px 48px;background:var(--ink);color:var(--white);
+  }
+  .logo{display:flex;align-items:center;gap:12px;font-size:22px;letter-spacing:2px;}
+  .site-nav{display:flex;gap:36px;font-size:13px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;}
+  .site-nav a{opacity:0.85;transition:opacity .15s;}
+  .site-nav a:hover{opacity:1;}
+  .header-icons{display:flex;gap:22px;align-items:center;font-size:13px;font-weight:600;}
+  .bag-count{
+    background:var(--flare);color:var(--white);border-radius:50%;
+    width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;
+    font-size:10px;margin-left:4px;
+  }
+
+  /* ================= LANDING ================= */
+  .hero{
+    position:relative;overflow:hidden;
+    background:var(--ink);color:var(--white);
+    padding:100px 48px 140px;
+    clip-path:polygon(0 0,100% 0,100% 92%,0 100%);
+  }
+  .hero-inner{max-width:640px;position:relative;z-index:2;}
+  .hero .eyebrow{color:var(--volt);}
+  .hero h1{font-size:96px;margin:14px 0 22px;}
+  .hero p{font-size:17px;color:#c9c9c9;max-width:440px;margin-bottom:36px;line-height:1.55;}
+  .cta-row{display:flex;gap:14px;}
+  .btn{
+    padding:16px 34px;font-size:14px;font-weight:700;letter-spacing:0.5px;
+    text-transform:uppercase;border-radius:32px;transition:transform .15s ease;
+  }
+  .btn:hover{transform:translateY(-2px);}
+  .btn-primary{background:var(--flare);color:var(--white);}
+  .btn-ghost{background:transparent;color:var(--white);border:1.5px solid rgba(255,255,255,0.4)!important;}
+  .hero-shoe{
+    position:absolute;right:-40px;top:50%;transform:translateY(-50%);
+    width:620px;height:620px;z-index:1;opacity:0.95;
+  }
+  .hero-streaks{position:absolute;left:0;bottom:60px;display:flex;gap:8px;}
+  .hero-streaks span{display:block;height:220px;width:34px;background:rgba(255,255,255,0.05);transform:skewX(-20deg);}
+
+  .marquee{
+    background:var(--volt);color:var(--ink);padding:12px 0;overflow:hidden;
+    white-space:nowrap;font-family:'Bebas Neue';font-size:20px;letter-spacing:3px;
+  }
+  .marquee span{padding:0 30px;}
+
+  .section{padding:90px 48px;}
+  .section-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:46px;}
+  .section-head h2{font-size:52px;}
+  .see-all{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;border-bottom:2px solid var(--ink);padding-bottom:3px;}
+
+  .category-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:20px;}
+  .cat-card{
+    position:relative;border-radius:var(--radius);overflow:hidden;
+    min-height:420px;display:flex;align-items:flex-end;padding:28px;color:var(--white);
+  }
+  .cat-card.tall{grid-row:span 1;}
+  .cat-card .tag{position:absolute;top:24px;left:28px;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;background:rgba(0,0,0,0.35);padding:6px 12px;border-radius:20px;}
+  .cat-card h3{font-size:34px;position:relative;z-index:2;}
+  .cat-1{background:linear-gradient(155deg,#c94b1f,#0d0d0d 70%);}
+  .cat-2{background:linear-gradient(155deg,#2a2a2a,#0d0d0d 70%);}
+  .cat-3{background:linear-gradient(155deg,#8a8532,#0d0d0d 70%);}
+
+  .split-promo{
+    background:var(--ink);color:var(--white);
+    display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:60px;
+    padding:100px 48px;
+  }
+  .split-promo .eyebrow{color:var(--flare);}
+  .split-promo h2{font-size:56px;margin:16px 0 22px;}
+  .split-promo p{color:#bdbdbd;max-width:420px;margin-bottom:30px;line-height:1.6;}
+  .promo-visual{
+    height:420px;border-radius:var(--radius);
+    background:radial-gradient(circle at 30% 30%, #3a3a3a, #0d0d0d 70%);
+    position:relative;
+  }
+
+  .footer{background:var(--ink);color:#8f8f8f;padding:60px 48px 30px;}
+  .footer-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;margin-bottom:50px;}
+  .footer-grid h4{color:var(--white);font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-bottom:18px;}
+  .footer-grid a{display:block;font-size:13px;color:#8f8f8f;margin-bottom:12px;}
+  .footer-bottom{border-top:1px solid #262626;padding-top:22px;display:flex;justify-content:space-between;font-size:12px;}
+
+  /* ================= PRODUCT LISTING ================= */
+  .plp-banner{
+    background:linear-gradient(120deg,#1c1c1c,#0d0d0d);color:var(--white);
+    padding:56px 48px;display:flex;justify-content:space-between;align-items:center;
+  }
+  .plp-banner h1{font-size:60px;}
+  .plp-banner p{color:#b8b8b8;margin-top:8px;font-size:14px;}
+  .breadcrumb{font-size:12px;color:#9a9a9a;margin-bottom:10px;letter-spacing:0.5px;}
+  .breadcrumb a{color:var(--volt);}
+
+  .plp-body{display:grid;grid-template-columns:260px 1fr;gap:48px;padding:48px;}
+  .filters h3{font-size:15px;text-transform:uppercase;letter-spacing:1px;margin-bottom:20px;}
+  .filter-group{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:20px;}
+  .filter-group .fg-title{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px;display:flex;justify-content:space-between;}
+  .filter-opt{display:flex;align-items:center;gap:10px;font-size:14px;color:#3a3a3a;margin-bottom:10px;}
+  .filter-opt input{accent-color:var(--flare);width:15px;height:15px;}
+  .swatches{display:flex;gap:8px;flex-wrap:wrap;}
+  .swatch{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);cursor:pointer;}
+
+  .plp-toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;}
+  .plp-toolbar .count{font-size:13px;color:var(--steel);}
+  .sort{font-size:13px;font-weight:600;border:1px solid var(--line);padding:10px 16px;border-radius:24px;background:var(--white);}
+
+  .product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;}
+  .product-card{cursor:pointer;}
+  .product-thumb{
+    position:relative;height:260px;border-radius:var(--radius);
+    background:linear-gradient(160deg,#eceae3,#dedad0);
+    display:flex;align-items:center;justify-content:center;margin-bottom:14px;
+    transition:background .2s ease;
+  }
+  .product-card:hover .product-thumb{background:linear-gradient(160deg,#e4e1d6,#d2ccbd);}
+  .badge{position:absolute;top:14px;left:14px;background:var(--volt);color:var(--ink);font-size:10px;font-weight:800;letter-spacing:1px;padding:5px 10px;text-transform:uppercase;border-radius:20px;}
+  .wish{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;background:var(--white);display:flex;align-items:center;justify-content:center;font-size:14px;}
+  .product-card h4{font-size:15px;font-weight:600;margin-bottom:3px;}
+  .product-card .p-cat{font-size:13px;color:var(--steel);margin-bottom:6px;}
+  .product-card .p-price{font-size:15px;font-weight:700;}
+  .colorway-count{font-size:12px;color:var(--steel);margin-left:6px;font-weight:400;}
+
+  /* ================= PRODUCT DETAIL ================= */
+  .pdp{display:grid;grid-template-columns:56px 1fr 480px;gap:0;padding:48px;}
+  .pdp-thumbs{display:flex;flex-direction:column;gap:14px;}
+  .pdp-thumbs .t{width:56px;height:56px;border-radius:var(--radius);background:#e6e3da;border:2px solid transparent;cursor:pointer;}
+  .pdp-thumbs .t.active{border-color:var(--ink);}
+  .pdp-gallery{
+    margin:0 40px;height:640px;border-radius:var(--radius);
+    background:radial-gradient(circle at 35% 30%,#efece4,#d9d4c6 75%);
+    display:flex;align-items:center;justify-content:center;position:relative;
+  }
+  .pdp-gallery .zoom{position:absolute;bottom:20px;right:20px;background:var(--white);width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;}
+  .pdp-info .breadcrumb{margin-bottom:18px;}
+  .pdp-info h1{font-size:38px;font-family:'Inter';font-weight:800;letter-spacing:-0.5px;line-height:1.15;}
+  .pdp-info .p-sub{color:var(--steel);font-size:15px;margin-top:6px;}
+  .pdp-info .p-price{font-size:24px;font-weight:800;margin:22px 0;}
+  .pdp-info .p-price .strike{font-size:16px;color:var(--steel);text-decoration:line-through;font-weight:500;margin-left:10px;}
+  .field-label{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;display:flex;justify-content:space-between;}
+  .color-row{display:flex;gap:10px;margin-bottom:28px;}
+  .color-chip{width:52px;height:52px;border-radius:var(--radius);cursor:pointer;border:2px solid transparent;}
+  .color-chip.active{border-color:var(--ink);}
+  .size-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:28px;}
+  .size-opt{
+    border:1.5px solid var(--line);border-radius:var(--radius);padding:14px 0;
+    text-align:center;font-size:14px;font-weight:600;cursor:pointer;
+  }
+  .size-opt.active{background:var(--ink);color:var(--white);border-color:var(--ink);}
+  .size-opt.disabled{color:#c9c6bd;border-color:#eeece6;cursor:not-allowed;}
+  .add-to-bag{width:100%;background:var(--flare);color:var(--white);padding:20px;border-radius:32px;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;}
+  .fav-btn{width:100%;background:var(--white);border:1.5px solid var(--ink)!important;padding:18px;border-radius:32px;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:30px;}
+  .accordion{border-top:1px solid var(--line);}
+  .acc-item{border-bottom:1px solid var(--line);padding:18px 0;}
+  .acc-item .acc-head{display:flex;justify-content:space-between;font-weight:700;font-size:14px;cursor:pointer;}
+  .acc-item p{font-size:14px;color:var(--steel);margin-top:12px;line-height:1.6;}
+
+  .related{padding:0 48px 90px;}
+  .related h2{font-size:34px;margin-bottom:30px;}
+  .related-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+  .related-grid .product-thumb{height:200px;}
+
+  /* ================= CART / CHECKOUT ================= */
+  .cart-wrap{display:grid;grid-template-columns:1fr 420px;gap:56px;padding:56px 48px;align-items:start;}
+  .cart-wrap h1{font-size:44px;margin-bottom:6px;}
+  .cart-wrap .sub{color:var(--steel);font-size:14px;margin-bottom:36px;}
+  .member-banner{
+    background:var(--ink);color:var(--white);border-radius:var(--radius);
+    padding:18px 24px;display:flex;align-items:center;justify-content:space-between;margin-bottom:30px;
+  }
+  .member-banner .msg{font-size:13px;}
+  .member-banner .msg b{color:var(--volt);}
+  .cart-item{display:grid;grid-template-columns:130px 1fr auto;gap:24px;padding:26px 0;border-bottom:1px solid var(--line);}
+  .cart-thumb{height:130px;border-radius:var(--radius);background:linear-gradient(160deg,#eceae3,#dedad0);}
+  .ci-name{font-size:16px;font-weight:700;margin-bottom:4px;}
+  .ci-meta{font-size:13px;color:var(--steel);margin-bottom:14px;}
+  .qty-control{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:24px;}
+  .qty-control button{width:32px;height:32px;background:transparent;font-size:16px;}
+  .qty-control .n{width:30px;text-align:center;font-size:14px;font-weight:600;}
+  .ci-actions{display:flex;gap:16px;margin-top:14px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--steel);}
+  .ci-price{font-size:16px;font-weight:700;text-align:right;}
+
+  .summary-card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:30px;position:sticky;top:70px;}
+  .summary-card h3{font-size:18px;font-weight:800;margin-bottom:22px;font-family:'Inter';}
+  .sum-row{display:flex;justify-content:space-between;font-size:14px;color:#3a3a3a;margin-bottom:14px;}
+  .sum-row.total{border-top:1px solid var(--line);padding-top:16px;margin-top:6px;font-size:17px;font-weight:800;color:var(--ink);}
+  .promo-input{display:flex;gap:8px;margin:20px 0;}
+  .promo-input input{flex:1;border:1px solid var(--line);border-radius:24px;padding:12px 16px;font-size:13px;}
+  .promo-input button{padding:12px 20px;border:1.5px solid var(--ink);border-radius:24px;font-size:12px;font-weight:700;text-transform:uppercase;}
+  .checkout-btn{width:100%;background:var(--flare);color:var(--white);padding:20px;border-radius:32px;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-top:10px;}
+  .pay-icons{display:flex;gap:10px;margin-top:18px;justify-content:center;font-size:11px;color:var(--steel);}
+  .ship-form{margin-top:40px;}
+  .ship-form h3{font-size:18px;font-weight:800;margin-bottom:20px;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+  .form-row.full{grid-template-columns:1fr;}
+  .form-row input, .form-row select{
+    border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;font-size:14px;font-family:inherit;width:100%;
+  }
+  .form-row label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--steel);display:block;margin-bottom:8px;}
+</style>
+</head>
+<body>
+
+<!-- Prototype switcher (not part of the visual design; lets you review all 4 screens) -->
+<div class="proto-bar">
+  <span class="label">Screens</span>
+  <button class="active" data-screen="landing">01 · Landing</button>
+  <button data-screen="plp">02 · Product Listing</button>
+  <button data-screen="pdp">03 · Product Detail</button>
+  <button data-screen="cart">04 · Cart / Checkout</button>
+</div>
+
+<!-- ============ 01 LANDING ============ -->
+<section class="screen active" id="landing">
+  <header class="site-header">
+    <div class="logo"><div class="streaks"><span></span><span></span><span></span></div>NIKE</div>
+    <nav class="site-nav">
+      <a href="#">New &amp; Featured</a><a href="#">Men</a><a href="#">Women</a><a href="#">Kids</a><a href="#">Running</a><a href="#">Basketball</a>
+    </nav>
+    <div class="header-icons"><a href="#">Search</a><a href="#">Favorites</a><a href="#">Bag<span class="bag-count">2</span></a></div>
+  </header>
+
+  <div class="hero">
+    <div class="hero-streaks"><span></span><span></span><span></span></div>
+    <div class="hero-inner">
+      <div class="eyebrow">Spring Collection · 2026</div>
+      <h1>OUTRUN<br>YOUR<br>YESTERDAY</h1>
+      <p>Engineered for the mile you haven't run yet. The new Pegasus Flux drops today — lighter foam, faster return, zero excuses.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#">Shop the Drop</a>
+        <a class="btn btn-ghost" href="#">Watch Film</a>
+      </div>
+    </div>
+    <svg class="hero-shoe" viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="300" cy="330" rx="260" ry="26" fill="#000" opacity="0.35"/>
+      <path d="M60,260 C120,150 220,110 340,120 C420,126 470,150 520,190 C540,206 545,230 520,250 C470,290 380,300 260,296 C170,293 100,300 60,290 Z" fill="#FF4D00"/>
+      <path d="M60,260 C120,150 220,110 340,120" fill="none" stroke="#0D0D0D" stroke-width="10" opacity="0.5"/>
+      <path d="M110,270 C220,300 380,300 500,255 L520,272 C480,300 380,312 260,314 C170,316 110,300 90,285 Z" fill="#0D0D0D"/>
+      <circle cx="420" cy="170" r="46" fill="#DCFF33" opacity="0.85"/>
+    </svg>
+  </div>
+
+  <div class="marquee"><span>JUST MOVE · JUST MOVE · JUST MOVE · JUST MOVE · JUST MOVE · JUST MOVE · JUST MOVE · JUST MOVE ·</span></div>
+
+  <div class="section">
+    <div class="section-head">
+      <h2>Shop by Category</h2>
+      <a class="see-all" href="#">View All Sport</a>
+    </div>
+    <div class="category-grid">
+      <div class="cat-card cat-1"><span class="tag">Just Dropped</span><h3>Running</h3></div>
+      <div class="cat-card cat-2"><span class="tag">Trending</span><h3>Basketball</h3></div>
+      <div class="cat-card cat-3"><span class="tag">Lifestyle</span><h3>Sportswear</h3></div>
+    </div>
+  </div>
+
+  <div class="split-promo">
+    <div>
+      <div class="eyebrow">Nike Members</div>
+      <h2>FREE SHIPPING.<br>EARLY ACCESS.<br>NO CATCH.</h2>
+      <p>Join Nike Membership for free and unlock member-only pricing, first access to new releases, and a birthday gift on us.</p>
+      <a class="btn btn-primary" href="#">Join Us</a>
+    </div>
+    <div class="promo-visual"></div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-grid">
+      <div><h4>Find a Store</h4><a href="#">Become a Member</a><a href="#">Nike Journal</a><a href="#">Site Feedback</a></div>
+      <div><h4>Get Help</h4><a href="#">Order Status</a><a href="#">Shipping</a><a href="#">Returns</a><a href="#">Contact Us</a></div>
+      <div><h4>About Nike</h4><a href="#">News</a><a href="#">Careers</a><a href="#">Investors</a><a href="#">Sustainability</a></div>
+      <div><h4>Follow</h4><a href="#">Instagram</a><a href="#">X</a><a href="#">TikTok</a></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Nike UI Concept — Student Project</span><span>Terms · Privacy · Cookie Settings</span></div>
+  </footer>
+</section>
+
+<!-- ============ 02 PRODUCT LISTING ============ -->
+<section class="screen" id="plp">
+  <header class="site-header">
+    <div class="logo"><div class="streaks"><span></span><span></span><span></span></div>NIKE</div>
+    <nav class="site-nav"><a href="#">New &amp; Featured</a><a href="#">Men</a><a href="#">Women</a><a href="#">Kids</a><a href="#">Running</a><a href="#">Basketball</a></nav>
+    <div class="header-icons"><a href="#">Search</a><a href="#">Favorites</a><a href="#">Bag<span class="bag-count">2</span></a></div>
+  </header>
+
+  <div class="plp-banner">
+    <div>
+      <div class="breadcrumb"><a href="#">Home</a> / <a href="#">Men</a> / Shoes</div>
+      <h1>MEN'S RUNNING SHOES</h1>
+      <p>34 products designed to make the road disappear beneath you.</p>
+    </div>
+    <div class="streaks"><span></span><span></span><span></span></div>
+  </div>
+
+  <div class="plp-body">
+    <aside class="filters">
+      <h3>Filters</h3>
+      <div class="filter-group">
+        <div class="fg-title">Gender <span>—</span></div>
+        <label class="filter-opt"><input type="checkbox" checked>Men</label>
+        <label class="filter-opt"><input type="checkbox">Women</label>
+        <label class="filter-opt"><input type="checkbox">Unisex</label>
+      </div>
+      <div class="filter-group">
+        <div class="fg-title">Size (US) <span>—</span></div>
+        <div class="swatches" style="gap:8px;">
+          <span class="size-opt" style="width:44px;padding:8px 0;">8</span>
+          <span class="size-opt active" style="width:44px;padding:8px 0;">9</span>
+          <span class="size-opt" style="width:44px;padding:8px 0;">10</span>
+          <span class="size-opt" style="width:44px;padding:8px 0;">11</span>
+        </div>
+      </div>
+      <div class="filter-group">
+        <div class="fg-title">Color <span>—</span></div>
+        <div class="swatches">
+          <span class="swatch" style="background:#0d0d0d;"></span>
+          <span class="swatch" style="background:#f7f7f5;border-color:#ccc;"></span>
+          <span class="swatch" style="background:#FF4D00;"></span>
+          <span class="swatch" style="background:#DCFF33;"></span>
+          <span class="swatch" style="background:#3a5a78;"></span>
+        </div>
+      </div>
+      <div class="filter-group">
+        <div class="fg-title">Price <span>—</span></div>
+        <label class="filter-opt"><input type="checkbox">Under ₹5,000</label>
+        <label class="filter-opt"><input type="checkbox">₹5,000 – ₹10,000</label>
+        <label class="filter-opt"><input type="checkbox">Over ₹10,000</label>
+      </div>
+      <div class="filter-group">
+        <div class="fg-title">Sport <span>—</span></div>
+        <label class="filter-opt"><input type="checkbox">Road Running</label>
+        <label class="filter-opt"><input type="checkbox">Trail</label>
+        <label class="filter-opt"><input type="checkbox">Track &amp; Field</label>
+      </div>
+    </aside>
+
+    <div>
+      <div class="plp-toolbar">
+        <span class="count">34 Results</span>
+        <select class="sort"><option>Sort: Featured</option><option>Newest</option><option>Price: Low–High</option><option>Price: High–Low</option></select>
+      </div>
+      <div class="product-grid" id="plp-grid"><!-- cards injected by JS --></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 PRODUCT DETAIL ============ -->
+<section class="screen" id="pdp">
+  <header class="site-header">
+    <div class="logo"><div class="streaks"><span></span><span></span><span></span></div>NIKE</div>
+    <nav class="site-nav"><a href="#">New &amp; Featured</a><a href="#">Men</a><a href="#">Women</a><a href="#">Kids</a><a href="#">Running</a><a href="#">Basketball</a></nav>
+    <div class="header-icons"><a href="#">Search</a><a href="#">Favorites</a><a href="#">Bag<span class="bag-count">2</span></a></div>
+  </header>
+
+  <div class="pdp">
+    <div class="pdp-thumbs">
+      <div class="t active"></div><div class="t"></div><div class="t"></div><div class="t"></div><div class="t"></div>
+    </div>
+    <div class="pdp-gallery">
+      <svg width="380" height="380" viewBox="0 0 600 400">
+        <ellipse cx="300" cy="330" rx="220" ry="20" fill="#000" opacity="0.15"/>
+        <path d="M80,250 C140,150 230,115 340,124 C410,130 460,152 505,188 C524,204 528,226 505,244 C458,282 375,292 262,288 C178,285 112,292 80,282 Z" fill="#0D0D0D"/>
+        <path d="M120,262 C220,290 370,290 480,248 L498,264 C462,290 368,300 258,302 C176,304 122,290 104,276 Z" fill="#FF4D00"/>
+        <circle cx="400" cy="168" r="40" fill="#DCFF33" opacity="0.9"/>
+      </svg>
+      <div class="zoom">＋</div>
+    </div>
+    <div class="pdp-info">
+      <div class="breadcrumb"><a href="#">Men</a> / <a href="#">Shoes</a> / Running</div>
+      <h1>Pegasus Flux '26</h1>
+      <div class="p-sub">Men's Road Running Shoes</div>
+      <div class="p-price">₹11,495 <span class="strike">₹13,495</span></div>
+
+      <div class="field-label">Colour · Total Orange / Black <span>3 colours</span></div>
+      <div class="color-row">
+        <div class="color-chip active" style="background:#FF4D00;"></div>
+        <div class="color-chip" style="background:#0D0D0D;"></div>
+        <div class="color-chip" style="background:#DCFF33;"></div>
+      </div>
+
+      <div class="field-label">Select Size <span>Size Guide</span></div>
+      <div class="size-grid">
+        <div class="size-opt">UK 6</div>
+        <div class="size-opt">UK 7</div>
+        <div class="size-opt active">UK 8</div>
+        <div class="size-opt">UK 9</div>
+        <div class="size-opt disabled">UK 10</div>
+        <div class="size-opt">UK 11</div>
+        <div class="size-opt disabled">UK 12</div>
+      </div>
+
+      <button class="add-to-bag">Add to Bag</button>
+      <button class="fav-btn">♡ Favourite</button>
+
+      <div class="accordion">
+        <div class="acc-item"><div class="acc-head">Product Details <span>＋</span></div>
+          <p>Reactive foam through the midsole returns energy with every stride, while a engineered woven upper keeps the fit locked-in without added weight.</p>
+        </div>
+        <div class="acc-item"><div class="acc-head">Shipping &amp; Returns <span>＋</span></div></div>
+        <div class="acc-item"><div class="acc-head">Reviews <span>4.7 ★ (2,140)</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="related">
+    <h2>Complete the Look</h2>
+    <div class="related-grid" id="related-grid"></div>
+  </div>
+</section>
+
+<!-- ============ 04 CART / CHECKOUT ============ -->
+<section class="screen" id="cart">
+  <header class="site-header">
+    <div class="logo"><div class="streaks"><span></span><span></span><span></span></div>NIKE</div>
+    <nav class="site-nav"><a href="#">New &amp; Featured</a><a href="#">Men</a><a href="#">Women</a><a href="#">Kids</a><a href="#">Running</a><a href="#">Basketball</a></nav>
+    <div class="header-icons"><a href="#">Search</a><a href="#">Favorites</a><a href="#">Bag<span class="bag-count">2</span></a></div>
+  </header>
+
+  <div class="cart-wrap">
+    <div>
+      <h1>Your Bag</h1>
+      <div class="sub">2 Items</div>
+      <div class="member-banner">
+        <span class="msg">You're <b>₹2,500</b> away from free 2-day shipping.</span>
+        <span class="msg">Join free →</span>
+      </div>
+
+      <div class="cart-item">
+        <div class="cart-thumb"></div>
+        <div>
+          <div class="ci-name">Pegasus Flux '26</div>
+          <div class="ci-meta">Total Orange / Black · Size UK 8</div>
+          <div class="qty-control"><button>−</button><span class="n">1</span><button>+</button></div>
+          <div class="ci-actions"><span>Move to Favourites</span><span>Remove</span></div>
+        </div>
+        <div class="ci-price">₹11,495</div>
+      </div>
+
+      <div class="cart-item">
+        <div class="cart-thumb" style="background:linear-gradient(160deg,#e6e3da,#c9c4b6);"></div>
+        <div>
+          <div class="ci-name">Air Zoom Court Tee</div>
+          <div class="ci-meta">Black · Size M</div>
+          <div class="qty-control"><button>−</button><span class="n">1</span><button>+</button></div>
+          <div class="ci-actions"><span>Move to Favourites</span><span>Remove</span></div>
+        </div>
+        <div class="ci-price">₹2,295</div>
+      </div>
+
+      <div class="ship-form">
+        <h3>Shipping Address</h3>
+        <div class="form-row">
+          <div><label>First Name</label><input type="text" placeholder="Arjun"></div>
+          <div><label>Last Name</label><input type="text" placeholder="Kumar"></div>
+        </div>
+        <div class="form-row full"><div><label>Address</label><input type="text" placeholder="42 MG Road, Apartment 3B"></div></div>
+        <div class="form-row">
+          <div><label>City</label><input type="text" placeholder="Madurai"></div>
+          <div><label>State</label><select><option>Tamil Nadu</option><option>Karnataka</option><option>Kerala</option></select></div>
+        </div>
+        <div class="form-row">
+          <div><label>PIN Code</label><input type="text" placeholder="625001"></div>
+          <div><label>Phone</label><input type="text" placeholder="+91 90000 00000"></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="summary-card">
+      <h3>Order Summary</h3>
+      <div class="sum-row"><span>Subtotal</span><span>₹13,790</span></div>
+      <div class="sum-row"><span>Estimated Shipping</span><span>₹250</span></div>
+      <div class="sum-row"><span>Estimated Tax</span><span>₹1,241</span></div>
+      <div class="sum-row total"><span>Total</span><span>₹15,281</span></div>
+      <div class="promo-input"><input type="text" placeholder="Promo code"><button>Apply</button></div>
+      <button class="checkout-btn">Checkout Securely</button>
+      <div class="pay-icons">UPI · Cards · Net Banking · COD</div>
+    </aside>
+  </div>
+</section>
+
+<script>
+  // ---- screen switcher ----
+  document.querySelectorAll('.proto-bar button').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('.proto-bar button').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.screen).classList.add('active');
+      window.scrollTo(0,0);
+    });
+  });
+
+  // ---- generate shoe illustration SVG ----
+  function shoeSVG(color, accent){
+    return `<svg width="100%" height="70%" viewBox="0 0 600 400">
+      <ellipse cx="300" cy="330" rx="200" ry="18" fill="#000" opacity="0.12"/>
+      <path d="M90,250 C150,160 235,128 335,136 C400,142 445,162 485,194 C502,208 505,228 485,244 C442,278 365,286 258,282 C182,279 122,286 90,278 Z" fill="${color}"/>
+      <path d="M125,258 C220,282 355,282 460,246 L476,260 C444,282 356,292 256,294 C182,296 130,283 112,270 Z" fill="#0D0D0D"/>
+      <circle cx="390" cy="176" r="34" fill="${accent}" opacity="0.9"/>
+    </svg>`;
+  }
+
+  const products = [
+    {name:"Pegasus Flux '26", cat:"Road Running", price:"₹11,495", colors:3, badge:"New", c1:"#FF4D00", c2:"#DCFF33"},
+    {name:"Air Zoom Vortex", cat:"Track & Field", price:"₹9,995", colors:5, c1:"#0D0D0D", c2:"#FF4D00"},
+    {name:"Trail Ridge GTX", cat:"Trail Running", price:"₹13,995", colors:2, badge:"Best Seller", c1:"#4a5d3a", c2:"#DCFF33"},
+    {name:"Motion React", cat:"Road Running", price:"₹8,495", colors:4, c1:"#3a5a78", c2:"#FF4D00"},
+    {name:"Air Max Pulse", cat:"Lifestyle", price:"₹10,995", colors:6, badge:"New", c1:"#0D0D0D", c2:"#ffffff"},
+    {name:"Free Run Flyknit", cat:"Road Running", price:"₹7,995", colors:3, c1:"#b23a1f", c2:"#0D0D0D"},
+    {name:"Zoom Fly Elite", cat:"Racing", price:"₹15,995", colors:2, c1:"#DCFF33", c2:"#0D0D0D"},
+    {name:"Structure Flow", cat:"Road Running", price:"₹9,495", colors:4, c1:"#0D0D0D", c2:"#FF4D00"},
+    {name:"Terra Kiger 9", cat:"Trail Running", price:"₹12,495", colors:3, badge:"Best Seller", c1:"#5a4a3a", c2:"#DCFF33"},
+  ];
+
+  const grid = document.getElementById('plp-grid');
+  products.forEach(p=>{
+    const el = document.createElement('div');
+    el.className='product-card';
+    el.innerHTML = `
+      <div class="product-thumb">
+        ${p.badge?`<span class="badge">${p.badge}</span>`:''}
+        <span class="wish">♡</span>
+        ${shoeSVG(p.c1,p.c2)}
+      </div>
+      <h4>${p.name}</h4>
+      <div class="p-cat">${p.cat} <span class="colorway-count">${p.colors} colours</span></div>
+      <div class="p-price">${p.price}</div>
+    `;
+    grid.appendChild(el);
+  });
+
+  const related = document.getElementById('related-grid');
+  products.slice(0,4).forEach(p=>{
+    const el = document.createElement('div');
+    el.className='product-card';
+    el.innerHTML = `
+      <div class="product-thumb">${shoeSVG(p.c1,p.c2)}</div>
+      <h4>${p.name}</h4>
+      <div class="p-cat">${p.cat}</div>
+      <div class="p-price">${p.price}</div>
+    `;
+    related.appendChild(el);
+  });
+</script>
+</body>
+</html>
